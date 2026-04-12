@@ -1,8 +1,8 @@
-﻿using System;
+using System;
+using System.Diagnostics;
 using System.IO;
-using System.Media;
 
-namespace CybersecurityBotPOE  // Make sure this matches your project namespace
+namespace CybersecurityBotPOE
 {
     public class AudioPlayer
     {
@@ -14,10 +14,16 @@ namespace CybersecurityBotPOE  // Make sure this matches your project namespace
             {
                 try
                 {
-                    using (var soundPlayer = new SoundPlayer(audioPath))
+                    // Open the .wav file with the default associated media player
+                    Process.Start(new ProcessStartInfo
                     {
-                        soundPlayer.PlaySync();
-                    }
+                        FileName = audioPath,
+                        UseShellExecute = true   // Use the OS shell to open the file
+                    });
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("[Audio] Launching greeting.wav in default media player...");
+                    Console.ResetColor();
                 }
                 catch (Exception ex)
                 {
@@ -27,6 +33,7 @@ namespace CybersecurityBotPOE  // Make sure this matches your project namespace
             }
             else
             {
+                Console.WriteLine($"[Audio Info] greeting.wav not found at: {audioPath}");
                 PlayFallbackGreeting();
             }
         }
@@ -34,9 +41,16 @@ namespace CybersecurityBotPOE  // Make sure this matches your project namespace
         private void PlayFallbackGreeting()
         {
             // Play a simple notification sound as alternative to WAV file
-            Console.Beep(800, 200);
-            Console.Beep(1000, 200);
-            Console.Beep(1200, 400)
+            try
+            {
+                Console.Beep(800, 200);
+                Console.Beep(1000, 200);
+                Console.Beep(1200, 400);
+            }
+            catch
+            {
+                // Beep may not be supported on all systems
+            }
 
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine("\n[Voice Greeting] Hello! Welcome to the Cybersecurity Awareness Bot. I'm here to help you stay safe online.");
